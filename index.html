@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dissert.critique_vrmgenz</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .emoji {
+    font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+    font-style: normal;
+  }
+
+  .chat-window {
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header Instagram ── */
+  .chat-header {
+    background: #fff;
+    border-bottom: 1px solid #dbdbdb;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .back-arrow {
+    color: #000;
+    font-size: 26px;
+    font-weight: 300;
+    line-height: 1;
+    margin-right: 0px;
+  }
+
+  .header-avatar-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    padding: 2.5px;
+    flex-shrink: 0;
+  }
+
+  .header-avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+    border: 2.5px solid #fff;
+  }
+
+  .header-info {
+    flex: 1;
+  }
+
+  .header-info h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #000;
+    line-height: 1.3;
+  }
+
+  .header-info p {
+    font-size: 12px;
+    color: #737373;
+    margin-top: 1px;
+  }
+
+  .header-icons {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .header-icons svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #000;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── Messages ── */
+  .messages {
+    flex: 1;
+    padding: 12px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .divider {
+    text-align: center;
+    color: #737373;
+    font-size: 11px;
+    margin: 14px 0 10px;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+
+  .msg-row.left  { justify-content: flex-start; }
+  .msg-row.right { justify-content: flex-end; }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-bottom: 0px;
+  }
+
+  .avatar-spacer {
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  .bubble {
+    max-width: 75%;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    word-wrap: break-word;
+    border-radius: 22px;
+  }
+
+  /* LEFT = ami = gris */
+  .msg-row.left .bubble {
+    background: #efefef;
+    color: #000;
+    border-bottom-left-radius: 5px;
+  }
+
+  .msg-row.left.tail-top .bubble    { border-top-left-radius: 5px; }
+  .msg-row.left.no-tail .bubble     { border-top-left-radius: 5px; border-bottom-left-radius: 5px; }
+
+  /* RIGHT = toi = dégradé IG */
+  .msg-row.right .bubble {
+    background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+    color: #fff;
+    border-bottom-right-radius: 5px;
+  }
+
+  .msg-row.right.tail-top .bubble   { border-top-right-radius: 5px; }
+  .msg-row.right.no-tail .bubble    { border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+
+  /* Annotations */
+  .spec {
+    display: block;
+    font-size: 11.5px;
+    font-style: italic;
+    margin-top: 8px;
+    padding-top: 8px;
+    line-height: 1.45;
+  }
+
+  .msg-row.left .spec {
+    color: #666;
+    border-top: 1px solid rgba(0,0,0,0.13);
+  }
+
+  .msg-row.right .spec {
+    color: rgba(255,255,255,0.68);
+    border-top: 1px solid rgba(255,255,255,0.28);
+  }
+
+  .lbl {
+    font-size: 11px;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  .msg-row.right .lbl { color: rgba(255,255,255,0.62); }
+  .msg-row.left  .lbl { color: #999; }
+
+  .bubble strong { font-weight: 700; }
+  .bubble em { font-style: italic; }
+
+  /* Seen indicator */
+  .seen {
+    text-align: right;
+    font-size: 11px;
+    color: #737373;
+    padding-right: 4px;
+    margin-top: 2px;
+    margin-bottom: 6px;
+  }
+
+  /* Input bar */
+  .input-bar {
+    border-top: 1px solid #dbdbdb;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+  }
+
+  .input-field {
+    flex: 1;
+    border: 1px solid #dbdbdb;
+    border-radius: 22px;
+    padding: 9px 16px;
+    font-size: 14px;
+    color: #bbb;
+    background: #fff;
+  }
+
+  .input-icons {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .input-icons svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: #000;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Heart send button */
+  .heart-btn {
+    color: #ed4956;
+    font-size: 24px;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+<div class="chat-window">
+
+  <div class="chat-header">
+    <div class="back-arrow">‹</div>
+    <div class="header-avatar-ring">
+      <div class="header-avatar-inner">D</div>
+    </div>
+    <div class="header-info">
+      <h2>dissert.critique</h2>
+      <p>Actif(ve) il y a 2 min</p>
+    </div>
+    <div class="header-icons">
+      <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.09 10.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14.92z"/></svg>
+      <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+    </div>
+  </div>
+
+  <div class="messages">
+
+    <div class="divider">Aujourd'hui 14:32</div>
+
+    <!-- 1 droite -->
+    <div class="msg-row right">
+      <div class="bubble">
+        Yo j'ai pensé à ça pis OUI on peut (fkg) dire que dans <em>Tit-Coq</em>, Marie-Ange est soutenue par sa famille.
+        <span class="spec">Cette première affirmation est ta position aka le side que tu as décidé de défendre pour ta dissertation critique. <strong>Ce n'est pas une idée principale.</strong></span>
+      </div>
+    </div>
+
+    <!-- 2 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">ok... pk ?</div>
+    </div>
+
+    <!-- 3 droite -->
+    <div class="msg-row right">
+      <div class="bubble">D'ABORD, pcq <strong>ses proches veulent qu'elle se sente mieux</strong>. <span class="lbl">(IP1)</span></div>
+    </div>
+
+    <!-- 4 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">lol ok c'est pas faux mais c'est trop vague comme affirmation... as-tu des exemples concrets ?</div>
+    </div>
+
+    <!-- 5 droite -->
+    <div class="msg-row right">
+      <div class="bubble"><span class="emoji">🙄</span>... D'UNE PART sa cousine Germaine la pousse à aller danser parce qu'elle sait que ça va lui faire du bien... <span class="lbl">(IS1)</span></div>
+    </div>
+
+    <!-- 6 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">de où tu sors ça big ?????</div>
+    </div>
+
+    <!-- 7 droite -->
+    <div class="msg-row right">
+      <div class="bubble">drette là !? : « Il y a qu'elle se meurt d'aller danser, cette enfant-là ! [...][E]lle qui aurait pu se manger en salade pour danser, elle est allée promettre bêtement de s'en priver aussi longtemps qu'il serait là-bas[.] » (L.22 à 25)</div>
+    </div>
+
+    <!-- 8 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">je ne comprends rien à ce charabia.</div>
+    </div>
+
+    <!-- 9 droite -->
+    <div class="msg-row right">
+      <div class="bubble">
+        omfg <span class="emoji">🤦</span> M-A aime tellement danser « [qu']elle se mangerait en salade » bro c'est clairement une MÉTAPHORE qui ILLUSTRE à quel point M-A serait prête à tout pour danser. La styfe se couperait en morceaux pis se crisserait dans un saladier si ça lui permettait de hit le dancefloor gee MAD RESPECT pour Germaine qui la pousse à faire qqc qui va la rendre heureuse !!
+        <span class="spec">explication CIT 1 sert à appuyer ton IS1 (<strong>Germaine pousse M-A à sortir danser parce qu'elle sait que ça va lui faire du bien</strong>) qui sert à prouver ton IP1 (<strong>ses proches veulent qu'elle se sente mieux</strong>), qui sert à justifier ta position (<strong>OUI, M-A est soutenue par sa famille</strong>)</span>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <!-- 10 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">ayt je vois ce que tu veux dire MAIS messemble qui sont quand mm wack desfois ?</div>
+    </div>
+
+    <!-- 11 droite -->
+    <div class="msg-row right">
+      <div class="bubble">ouaaaaaaais fact : y disent qu'ils veulent son bien <strong>NÉANMOINS ils arrêtent pas de lowkey la dénigrer aka sa famille est passive-agressive</strong> <span class="lbl">IP2 = NUANCE !!</span></div>
+    </div>
+
+    <!-- 12 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">mmm ok élabore ?</div>
+    </div>
+
+    <!-- 13 droite -->
+    <div class="msg-row right">
+      <div class="bubble">ben D'UNE PART il y a sa <strong>mère qui la roast ?!</strong> : « l'amour blablabla ça sort du couvent, ça tombe dans les bras du premier venu pis ça voit pu clair. » (L.44 à 46) <span class="lbl">IS3 + CIT 3</span></div>
+    </div>
+
+    <!-- 14 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">... explique-moi ça comme si j'avais genre 25 ans, un bacc. en litt. pis que j'étais payé pour faire semblant que j'ai pas de bacc. en litt. so il faut tout m'expliquer en me montrant que tu catch le 2e degré aka les procédés d'écriture qui mettent l'emphase sur les éléments importants du texte que tu analyses</div>
+    </div>
+
+    <!-- 15 droite -->
+    <div class="msg-row right tail-top">
+      <div class="bubble">bet</div>
+    </div>
+
+    <!-- 16 droite -->
+    <div class="msg-row right no-tail">
+      <div class="bubble">
+        la GRADATION que la mère fait là sert non seulement à banaliser les sentiments de sa fille en généralisant tf out ( « ça fait ça pis ça pis ça » comme si c'était la même histoire pour touuuuutes les jeunes femmes et donc que l'amour de M-A et T-C n'est pas spécial), mais qu'en plus les sentiments de M-A ne sont pas valides parce qu'elle « ne voit pas clair », ce qui sous-entend qu'elle ne sait pas ce qu'elle dit/vit.
+        <span class="spec">explication de CIT3, qui vient appuyer ton IS3 (sa mère la roast), qui sert à prouver ton IP2 (la famille de M-A est passive-agressive), qui sert à montrer que t'es capable de voir l'autre côté de la médaille en trouvant des nuances, même si tu penses que M-A est soutenue par sa famille.</span>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <!-- 17 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">Aweille hostie Kevin continue comme ça !!!!!!!!</div>
+    </div>
+
+    <!-- 18 droite -->
+    <div class="msg-row right">
+      <div class="bubble">ayyyyyy yo deuxième exemple : ok oui on catch que Germaine a des bonnes intentions mais still elle brise sa promesse à M-A ???? <span class="lbl">IS4</span></div>
+    </div>
+
+    <!-- 19 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">je n'ai AUCUNE IDÉE de quoi tu parles....</div>
+    </div>
+
+    <!-- 20 droite -->
+    <div class="msg-row right">
+      <div class="bubble">
+        duuuuuuuuuude c'est littéralement écrit mot pour mot : « [M-A dit] Tu avais promis de garder ça pour toi ! » ; [Germaine répond] « Possible [.] » (L. 18 à 20)<br><br>
+        Germaine qui répond « possible », ça sous-entend que sa promesse était pt pas assez sérieuse pour qu'elle s'en souvienne, ce qui vient quand même faire ombrage à sa bonne foi haha
+        <span class="spec">CIT4 + explication pour backer ton IS4 (Germaine brise sa promesse) pour backer IP2 (la famille de M-A est passive-agressive)</span>
+      </div>
+    </div>
+
+    <div class="divider">· · ·</div>
+
+    <!-- 21 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">bennnnnn ouain ok mais là t'as un paragraphe que tu dis oui pis un paragraphe que tu dis non xd branche-toé dude</div>
+    </div>
+
+    <!-- 22 droite -->
+    <div class="msg-row right tail-top">
+      <div class="bubble">
+        .......... EN SOMME bien que la famille manque de tact par moment, <strong>elle fait ce qu'elle croit bon pour aider Marie-Ange</strong> sooooo OUI je crois qu'il est juste d'affirmer que Marie-Ange est backée par sa famille.
+        <span class="spec">IP3 : réitère ta position de départ en la renforçant avec une dernière idée principale et deux exemples béton qui viendront clouer le bec à ton ami gossant!!</span>
+      </div>
+    </div>
+
+    <!-- 23 droite -->
+    <div class="msg-row right no-tail">
+      <div class="bubble">
+        IS5 - Son père lui fait comprendre qu'il fait de son mieux.<br>
+        CIT5 - « On est peut-être pas ben fins, mais on t'aime ». (L.74)<br>
+        Explication 5 : son père, en disant qu'ils sont « pas ben fins » souligne qu'il sait que ce qu'il dit peut sonner méchant, mais qu'il dit ça parce qu'il l'aime.<br><br>
+        IS6 : Bien que sa mère la rabaisse, elle tente de faire comprendre à M-A que ça vient d'une bonne place.<br>
+        CIT6 : « On a rien encore contre lui, ton Tit-Coq, mais on serait loin de le bénir si on te voyait dépérir à cause de lui et te rendre malade pour de bon ! » (L..82)<br>
+        Explication 6 :<br><br><br><br><br><br><br><br><br><br>
+      </div>
+    </div>
+
+    <!-- 24 gauche -->
+    <div class="msg-row left">
+      <div class="avatar">A</div>
+      <div class="bubble">ayt. convaincu.<br>props.</div>
+    </div>
+
+    <div class="seen">Vu ✓✓</div>
+
+  </div>
+
+  <!-- Input bar -->
+  <div class="input-bar">
+    <div class="input-field">Message...</div>
+    <div class="input-icons">
+      <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+    </div>
+    <div class="heart-btn">♡</div>
+  </div>
+
+</div>
+</body>
+</html>
